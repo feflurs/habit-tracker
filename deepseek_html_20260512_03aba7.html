@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Трекер привычек</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f3f6fc 0%, #e9eef5 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* карточка */
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.05);
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: transform 0.2s;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f2b3c, #2c3e66);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #5b6e8c;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            border-left: 3px solid #3b82f6;
+            padding-left: 0.75rem;
+        }
+
+        /* форма добавления */
+        .add-form {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+        }
+
+        #habitName {
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            border: none;
+            background: #ffffffcc;
+            border-radius: 60px;
+            font-size: 1rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        #habitName:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        button {
+            background: #1e293b;
+            border: none;
+            padding: 0 1.6rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        button.primary {
+            background: #3b82f6;
+        }
+
+        button.primary:hover {
+            background: #2563eb;
+            transform: scale(0.97);
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        button.danger:hover {
+            background: #dc2626;
+        }
+
+        button.secondary {
+            background: #475569;
+        }
+
+        /* список привычек */
+        .habit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .habit-item {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2f8;
+            transition: all 0.2s;
+        }
+
+        .habit-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 2;
+            min-width: 150px;
+        }
+
+        .habit-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .streak {
+            background: #fef9e3;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #b45309;
+            white-space: nowrap;
+        }
+
+        .check-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .check-btn {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: none;
+        }
+
+        .check-btn.completed {
+            background: #22c55e;
+            color: white;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: #94a3b8;
+            box-shadow: none;
+            font-size: 1.3rem;
+            padding: 0.3rem 0.7rem;
+        }
+
+        .delete-btn:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 2rem;
+            color: #6c7a91;
+            background: #f8fafc;
+            border-radius: 2rem;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #62748c;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 550px) {
+            .card {
+                padding: 1.2rem;
+            }
+            .habit-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .check-area {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>✨ Трекер привычек</h1>
+        <div class="sub">Отмечай выполнение — следи за серией дней</div>
+
+        <div class="add-form">
+            <input type="text" id="habitName" placeholder="Например: Зарядка, Чтение, Медитация ..." autocomplete="off">
+            <button id="addHabitBtn" class="primary">➕ Добавить</button>
+        </div>
+
+        <div id="habitsContainer" class="habit-list">
+            <!-- динамический список -->
+        </div>
+    </div>
+    <footer>
+        ✅ Данные сохраняются в браузере. Каждый день — новая отметка.<br>
+        Нажми на кнопку с датой, чтобы отметить привычку выполненной сегодня.
+    </footer>
+</div>
+
+<script>
+    // ---------- Хранилище ----------
+    let habits = []; // каждый объект: { id, name, history: { "YYYY-MM-DD": true } }
+
+    // helpers для дат
+    function getTodayKey() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // сохранить в localStorage
+    function saveToLocalStorage() {
+        localStorage.setItem('habitTrackerData', JSON.stringify(habits));
+    }
+
+    // загрузить из localStorage
+    function loadFromLocalStorage() {
+        const raw = localStorage.getItem('habitTrackerData');
+        if (raw) {
+            try {
+                habits = JSON.parse(raw);
+                // небольшая миграция: убедиться что у каждой привычки есть history объект
+                habits = habits.filter(h => h && typeof h.name === 'string');
+                habits.forEach(h => {
+                    if (!h.history) h.history = {};
+                    if (!h.id) h.id = Date.now() + Math.random();
+                });
+            } catch(e) { habits = []; }
+        }
+        if (!habits.length) {
+            // пример демо-привычек
+            habits = [
+                { id: '1', name: '💧 Пить воду 2л', history: {} },
+                { id: '2', name: '📖 Читать 20 мин', history: {} }
+            ];
+            // для красоты: вчерашнюю отметку проставим у первой? не нужно, пустая
+            saveToLocalStorage();
+        }
+        renderHabits();
+    }
+
+    // получить streak для привычки (текущая непрерывная серия по сегодня)
+    // но лучше показывать просто: выполнено ли сегодня + общее число дней выполнения
+    // упростим: показываем отметку "сегодня выполнена?" + зелёная кнопка, и отображаем общее число дней подряд (streak)
+    // функция рассчёта streak (начиная с сегодня и назад)
+    function calculateStreak(habit) {
+        const todayKey = getTodayKey();
+        let streak = 0;
+        let currentDate = new Date();
+        // проверяем до тех пор, пока дни идут подряд и есть отметка
+        for (let i = 0; i < 365; i++) {
+            const date = new Date(currentDate);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const key = `${year}-${month}-${day}`;
+            if (habit.history[key] === true) {
+                streak++;
+                currentDate.setDate(currentDate.getDate() - 1);
+            } else {
+                break;
+            }
+        }
+        return streak;
+    }
+
+    // отметка выполнения за сегодня
+    function toggleToday(habitId) {
+        const habit = habits.find(h => h.id == habitId);
+        if (!habit) return;
+        const today = getTodayKey();
+        if (habit.history[today]) {
+            // если уже отмечено — убираем отметку
+            delete habit.history[today];
+        } else {
+            habit.history[today] = true;
+        }
+        saveToLocalStorage();
+        renderHabits();
+    }
+
+    // удаление привычки
+    function deleteHabit(habitId) {
+        habits = habits.filter(h => h.id != habitId);
+        saveToLocalStorage();
+        renderHabits();
+    }
+
+    // добавить привычку
+    function addHabit() {
+        const input = document.getElementById('habitName');
+        let name = input.value.trim();
+        if (name === "") {
+            alert("Введите название привычки");
+            return;
+        }
+        const newHabit = {
+            id: Date.now() + '' + Math.floor(Math.random() * 10000),
+            name: name,
+            history: {}
+        };
+        habits.push(newHabit);
+        saveToLocalStorage();
+        input.value = "";
+        renderHabits();
+    }
+
+    // отрисовка списка
+    function renderHabits() {
+        const container = document.getElementById('habitsContainer');
+        if (!habits.length) {
+            container.innerHTML = `<div class="empty-msg">🚀 Добавьте первую привычку!<br>Начните с малого ✨</div>`;
+            return;
+        }
+
+        const todayKey = getTodayKey();
+        let html = '';
+        for (let habit of habits) {
+            const isCompletedToday = habit.history[todayKey] === true;
+            const streakCount = calculateStreak(habit);
+            // красиво отформатируем дату для кнопки
+            const todayLabel = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+
+            html += `
+                <div class="habit-item" data-id="${habit.id}">
+                    <div class="habit-info">
+                        <span class="habit-name">${escapeHtml(habit.name)}</span>
+                        <span class="streak">🔥 серия ${streakCount} ${declOfNum(streakCount, ['день', 'дня', 'дней'])}</span>
+                    </div>
+                    <div class="check-area">
+                        <button class="check-btn ${isCompletedToday ? 'completed' : ''}" data-action="toggle" data-id="${habit.id}">
+                            ${isCompletedToday ? '✅ Выполнено' : `📅 Отметить (${todayLabel})`}
+                        </button>
+                        <button class="delete-btn" data-action="delete" data-id="${habit.id}">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+
+        // привязываем события к динамическим кнопкам
+        container.querySelectorAll('[data-action="toggle"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-id');
+                toggleToday(id);
+            });
+        });
+        container.querySelectorAll('[data-action="delete"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-id');
+                deleteHabit(id);
+            });
+        });
+    }
+
+    // вспомогательные функции
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function declOfNum(number, titles) {
+        const cases = [2, 0, 1, 1, 1, 2];
+        return titles[(number % 100 > 4 && number % 100 < 20) ? 2 : cases[(number % 10 < 5) ? number % 10 : 5]];
+    }
+
+    // инициализация и обработчики
+    document.getElementById('addHabitBtn').addEventListener('click', addHabit);
+    document.getElementById('habitName').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addHabit();
+    });
+
+    loadFromLocalStorage();
+</script>
+</body>
+</html>
